@@ -29,7 +29,12 @@ import tn.ibtidai.tania.data.Trimester
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
+fun TaniaTopBar(
+    title: String,
+    color: Color,
+    onBack: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     TopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold, fontSize = 22.sp) },
         navigationIcon = {
@@ -37,6 +42,7 @@ fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
                 TextButton(onClick = onBack) { Text("→ رجوع", color = Color.White, fontSize = 18.sp) }
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = color,
             titleContentColor = Color.White,
@@ -45,7 +51,7 @@ fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
 }
 
 @Composable
-private fun WelcomeHeader(subtitle: String) {
+private fun WelcomeHeader(subtitle: String, name: String) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -57,7 +63,7 @@ private fun WelcomeHeader(subtitle: String) {
         )
         Spacer(Modifier.width(12.dp))
         Column {
-            Text("مرحبًا يا بطل! 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text("مرحبًا يا ${name.ifBlank { "بطل" }}! 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
             Text(subtitle, fontSize = 18.sp, color = Color.Gray)
         }
     }
@@ -65,13 +71,15 @@ private fun WelcomeHeader(subtitle: String) {
 
 /** الشاشة الأولى: اختيار الثلاثي */
 @Composable
-fun TrimesterScreen(onTrimester: (Trimester) -> Unit) {
-    Scaffold(topBar = { TaniaTopBar("السنة الثانية ابتدائي", Color(0xFF3F51B5), null) }) { pad ->
+fun TrimesterScreen(childName: String, onTrimester: (Trimester) -> Unit, onMenu: (MenuPage) -> Unit) {
+    Scaffold(topBar = {
+        TaniaTopBar("السنة الثانية ابتدائي", Color(0xFF3F51B5), null) { MainMenuButton(onMenu) }
+    }) { pad ->
         Column(
             Modifier.padding(pad).fillMaxSize(),
             verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            WelcomeHeader("اختر الثلاثي")
+            WelcomeHeader("اختر الثلاثي", childName)
             Trimester.entries.forEach { t ->
                 Row(
                     modifier = Modifier
@@ -95,10 +103,10 @@ fun TrimesterScreen(onTrimester: (Trimester) -> Unit) {
 
 /** اختيار المادّة داخل الثلاثي */
 @Composable
-fun HomeScreen(trimester: Trimester, onBack: () -> Unit, onSubject: (Subject) -> Unit) {
+fun HomeScreen(trimester: Trimester, childName: String, onBack: () -> Unit, onSubject: (Subject) -> Unit) {
     Scaffold(topBar = { TaniaTopBar(trimester.title, Color(trimester.color), onBack) }) { pad ->
         Column(Modifier.padding(pad).fillMaxSize()) {
-        WelcomeHeader("اختر مادّة وابدأ التمرين")
+        WelcomeHeader("اختر مادّة وابدأ التمرين", childName)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize().padding(12.dp),
