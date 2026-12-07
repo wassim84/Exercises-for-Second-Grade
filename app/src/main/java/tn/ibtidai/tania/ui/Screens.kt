@@ -25,10 +25,16 @@ import androidx.compose.ui.unit.sp
 import tn.ibtidai.tania.R
 import tn.ibtidai.tania.data.Exercise
 import tn.ibtidai.tania.data.Subject
+import tn.ibtidai.tania.data.Trimester
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
+fun TaniaTopBar(
+    title: String,
+    color: Color,
+    onBack: (() -> Unit)?,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
     TopAppBar(
         title = { Text(title, fontWeight = FontWeight.Bold, fontSize = 22.sp) },
         navigationIcon = {
@@ -36,6 +42,7 @@ fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
                 TextButton(onClick = onBack) { Text("→ رجوع", color = Color.White, fontSize = 18.sp) }
             }
         },
+        actions = actions,
         colors = TopAppBarDefaults.topAppBarColors(
             containerColor = color,
             titleContentColor = Color.White,
@@ -44,24 +51,62 @@ fun TaniaTopBar(title: String, color: Color, onBack: (() -> Unit)?) {
 }
 
 @Composable
-fun HomeScreen(onSubject: (Subject) -> Unit) {
-    Scaffold(topBar = { TaniaTopBar("السنة الثانية ابتدائي", Color(0xFF3F51B5), null) }) { pad ->
-        Column(Modifier.padding(pad).fillMaxSize()) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
+private fun WelcomeHeader(subtitle: String, name: String) {
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Image(
+            painter = painterResource(R.drawable.ic_logo),
+            contentDescription = null,
+            modifier = Modifier.size(84.dp),
+        )
+        Spacer(Modifier.width(12.dp))
+        Column {
+            Text("مرحبًا يا ${name.ifBlank { "بطل" }}! 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
+            Text(subtitle, fontSize = 18.sp, color = Color.Gray)
+        }
+    }
+}
+
+/** الشاشة الأولى: اختيار الثلاثي */
+@Composable
+fun TrimesterScreen(childName: String, onTrimester: (Trimester) -> Unit, onMenu: (MenuPage) -> Unit) {
+    Scaffold(topBar = {
+        TaniaTopBar("السنة الثانية ابتدائي", Color(0xFF3F51B5), null) { MainMenuButton(onMenu) }
+    }) { pad ->
+        Column(
+            Modifier.padding(pad).fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(14.dp),
         ) {
-            Image(
-                painter = painterResource(R.drawable.ic_logo),
-                contentDescription = null,
-                modifier = Modifier.size(84.dp),
-            )
-            Spacer(Modifier.width(12.dp))
-            Column {
-                Text("مرحبًا يا بطل! 👋", fontSize = 24.sp, fontWeight = FontWeight.Bold)
-                Text("اختر مادّة وابدأ التمرين", fontSize = 18.sp, color = Color.Gray)
+            WelcomeHeader("اختر الثلاثي", childName)
+            Trimester.entries.forEach { t ->
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp)
+                        .height(110.dp)
+                        .clip(RoundedCornerShape(24.dp))
+                        .background(Color(t.color))
+                        .clickable { onTrimester(t) }
+                        .padding(horizontal = 20.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(t.emoji, fontSize = 48.sp)
+                    Spacer(Modifier.width(16.dp))
+                    Text(t.title, color = Color.White, fontSize = 28.sp, fontWeight = FontWeight.Bold)
+                }
             }
         }
+    }
+}
+
+/** اختيار المادّة داخل الثلاثي */
+@Composable
+fun HomeScreen(trimester: Trimester, childName: String, onBack: () -> Unit, onSubject: (Subject) -> Unit) {
+    Scaffold(topBar = { TaniaTopBar(trimester.title, Color(trimester.color), onBack) }) { pad ->
+        Column(Modifier.padding(pad).fillMaxSize()) {
+        WelcomeHeader("اختر مادّة وابدأ التمرين", childName)
         LazyVerticalGrid(
             columns = GridCells.Fixed(2),
             modifier = Modifier.fillMaxSize().padding(12.dp),

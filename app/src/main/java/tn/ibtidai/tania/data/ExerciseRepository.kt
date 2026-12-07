@@ -11,6 +11,10 @@ class ExerciseRepository(private val context: Context) {
     private val json = Json { ignoreUnknownKeys = true }
     val sync = ContentSync(context)
 
+    /** تمارين مادّة في ثلاثي معيّن */
+    fun list(subject: Subject, trimester: Trimester): List<Exercise> =
+        list(subject).filter { it.trimester == trimester.number }
+
     fun list(subject: Subject): List<Exercise> {
         val prefix = "${subject.id}/"
         val bundled = context.assets.list("exercises/${subject.id}").orEmpty()

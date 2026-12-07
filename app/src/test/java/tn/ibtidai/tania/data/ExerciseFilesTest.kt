@@ -17,6 +17,7 @@ class ExerciseFilesTest {
         assertTrue("no exercise files", files.isNotEmpty())
         for (f in files) {
             val ex = json.decodeFromString(Exercise.serializer(), f.readText())
+            assertTrue("${f.name}: trimester must be 1, 2 or 3", ex.trimester in Trimester.entries.map { it.number })
             for (q in ex.questions) {
                 assertTrue("${f.name}: bad type ${q.type}", q.type in types)
                 assertTrue("${f.name}: no answer for ${q.prompt}", q.answers.isNotEmpty())
