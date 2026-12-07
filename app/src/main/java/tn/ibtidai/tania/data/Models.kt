@@ -11,6 +11,13 @@ enum class Subject(val id: String, val title: String, val emoji: String, val col
     ISLAMIC("islamic", "تربية إسلامية", "🕌", 0xFF26A69A);
 }
 
+/** الثلاثيات الثلاثة للسنة الدراسية */
+enum class Trimester(val number: Int, val title: String, val emoji: String, val color: Long) {
+    FIRST(1, "الثلاثي الأول", "🍂", 0xFFEF6C00),
+    SECOND(2, "الثلاثي الثاني", "❄️", 0xFF1E88E5),
+    THIRD(3, "الثلاثي الثالث", "🌸", 0xFF43A047);
+}
+
 /**
  * تمرين واحد = ملف JSON واحد.
  * أنواع الأسئلة:
@@ -27,6 +34,7 @@ data class Exercise(
     val title: String,
     val instructions: String = "",
     val text: String? = null,          // نص قراءة اختياري يظهر فوق الأسئلة
+    val trimester: Int = 1,            // الثلاثي: 1 أو 2 أو 3 (إن غاب الحقل = الثلاثي الأول)
     val questions: List<Question>,
 )
 

@@ -25,11 +25,13 @@ import androidx.compose.ui.unit.LayoutDirection
 import tn.ibtidai.tania.data.Exercise
 import tn.ibtidai.tania.data.ExerciseRepository
 import tn.ibtidai.tania.data.Subject
+import tn.ibtidai.tania.data.Trimester
 import tn.ibtidai.tania.ui.ExerciseListScreen
 import tn.ibtidai.tania.ui.ExerciseScreen
 import tn.ibtidai.tania.ui.HomeScreen
 import tn.ibtidai.tania.ui.SplashScreen
 import tn.ibtidai.tania.ui.TaniaTheme
+import tn.ibtidai.tania.ui.TrimesterScreen
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun App(repo: ExerciseRepository) {
+    var trimester by remember { mutableStateOf<Trimester?>(null) }
     var subject by remember { mutableStateOf<Subject?>(null) }
     var exercise by remember { mutableStateOf<Exercise?>(null) }
     var contentVersion by remember { mutableIntStateOf(0) }
@@ -69,20 +72,26 @@ private fun App(repo: ExerciseRepository) {
         }
     }
 
-    BackHandler(enabled = subject != null) {
-        if (exercise != null) exercise = null else subject = null
+    BackHandler(enabled = trimester != null) {
+        when {
+            exercise != null -> exercise = null
+            subject != null -> subject = null
+            else -> trimester = null
+        }
     }
 
+    val t = trimester
     val s = subject
     val e = exercise
     Box(Modifier.fillMaxSize()) {
     Crossfade(targetState = showSplash, label = "splash") { splash ->
     if (splash) SplashScreen(onDone = { showSplash = false }) else
     when {
-        s == null -> HomeScreen(onSubject = { subject = it })
+        t == null -> TrimesterScreen(onTrimester = { trimester = it })
+        s == null -> HomeScreen(trimester = t, onBack = { trimester = null }, onSubject = { subject = it })
         e == null -> ExerciseListScreen(
             subject = s,
-            exercises = remember(s, contentVersion) { repo.list(s) },
+            exercises = remember(t, s, contentVersion) { repo.list(s, t) },
             onBack = { subject = null },
             onOpen = { exercise = it },
         )
